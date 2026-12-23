@@ -103,7 +103,7 @@ async function carica() {
   // chi lavora un anno dopo la laurea (AlmaLaurea), per l'elenco: se il file non arriva l'elenco resta senza
   const [ind, com, lav] = await Promise.all([json('dati/indice.json'), json('dati/comuni.json'), json('dati/lavoro.json').catch(() => null)]);
   S.annoLavoro = lav?.anno;
-  S.diz = ind.diz; S.atenei = ind.atenei; S.macro = ind.macro; S.settori = (ind.settori || []).map(([r, k]) => [new RegExp(r), k]); S.nomiSettori = ind.nomiSettori || {}; S.motivi = ind.motivi; S.statali = ind.statali || {}; S.doppiAtenei = ind.doppiAtenei || []; S.regoleAccesso = ind.regoleAccesso || null; S.comuni = com.comuni; S.regioni = com.regioni; S.aggiornato = ind.aggiornato;
+  S.diz = ind.diz; S.atenei = ind.atenei; S.macro = ind.macro; S.settori = (ind.settori || []).map(([r, k]) => [new RegExp(r), k]); S.nomiSettori = ind.nomiSettori || {}; S.motivi = ind.motivi; S.statali = ind.statali || {}; S.conTesti = ind.conTesti || null; S.doppiAtenei = ind.doppiAtenei || []; S.regoleAccesso = ind.regoleAccesso || null; S.comuni = com.comuni; S.regioni = com.regioni; S.aggiornato = ind.aggiornato;
   // nel piè di pagina la preposizione va con la data («all’11 novembre», «al 3 novembre»): nelle pagine scritte prima
   // la parola «al» sta fuori dal segnaposto, e si toglie
   const d = $('#aggiornato');
@@ -127,7 +127,7 @@ async function carica() {
   S.casa = leggi('casa', null); S.confronto = leggi('confronto', []).filter(i => S.corsi[i]);
 }
 async function pianiDi(ateneo) { if (!S.piani[ateneo]) S.piani[ateneo] = await json(`dati/piani/${ateneo}.json`); return S.piani[ateneo]; }
-async function testiDi(ateneo) { if (!(ateneo in S.testi)) { try { S.testi[ateneo] = await json(`dati/testi/${ateneo}.json`); } catch { S.testi[ateneo] = {}; } } return S.testi[ateneo]; }
+async function testiDi(ateneo) { if (S.conTesti && !S.conTesti.includes(ateneo)) return {}; if (!(ateneo in S.testi)) { try { S.testi[ateneo] = await json(`dati/testi/${ateneo}.json`); } catch { S.testi[ateneo] = {}; } } return S.testi[ateneo]; }
 
 /* ---------------- ricerca e filtri ---------------- */
 // parole che non distinguono un corso, tipi di laurea scritti nella ricerca, sinonimi e nomi inglesi dei corsi
